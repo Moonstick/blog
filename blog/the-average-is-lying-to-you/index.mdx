@@ -10,6 +10,8 @@ hero_image_credit_text: "Illustration by David O'Brien"
 hero_image_credit_link: "https://davidobrien.uk"
 ---
 
+import latencyDistributionChart from './latency-distribution.png'
+
 Ask "what's the latency?" in an interview and the instinctive answer is an average. It's the wrong number to design around, because it hides exactly the users who are having a bad time - and at real scale, "rare" stops meaning what you think it means.
 
 ## What p50 and p99 actually mean
@@ -18,7 +20,7 @@ A percentile answers one question: of all the requests you measured, what fracti
 
 That's the whole difference between a percentile and an average. An average blends every request into a single number and lets the fast ones cancel out the slow ones. A percentile refuses to blend - it tells you directly what the bad end of the distribution looks like, which is exactly the part an average is built to hide.
 
-![A latency distribution curve showing most requests clustered at low latency, with P50, P95, and P99 marked further along a long right-hand tail](./latency-distribution.png)
+<img src={latencyDistributionChart} alt="A latency distribution curve showing most requests clustered at low latency, with P50, P95, and P99 marked further along a long right-hand tail" />
 
 Most real latency distributions look like the chart above: a sharp peak of fast requests, then a long right-hand tail of slower ones. The mean gets pulled toward that tail without ever describing it, which is why two systems with the same average latency can feel completely different to use - one has a short tail, the other doesn't.
 
