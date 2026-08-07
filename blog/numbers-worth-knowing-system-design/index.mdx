@@ -14,7 +14,50 @@ A lot of system design prep treats numbers as trivia to memorise - as if recitin
 
 ## Availability - the nines
 
-99.9% uptime sounds almost the same as 99.99%, but the gap between them is about 8.75 hours of downtime a year versus 52 minutes. 99.999% gets you down to about 5 minutes. The useful thing to know isn't the table itself, it's that each additional nine tends to cost disproportionately more engineering effort - going from three nines to four is often a redesign (multi-AZ, automated failover), not a config change.
+99.9% uptime sounds almost the same as 99.99%, but the gap between them is about 8.75 hours of downtime a year versus 52 minutes. The useful thing to know isn't the table itself, it's that each additional nine tends to cost disproportionately more engineering effort - going from three nines to four is often a redesign (multi-AZ, automated failover), not a config change.
+
+<table>
+  <thead>
+    <tr>
+      <th>Availability</th>
+      <th>Downtime / year</th>
+      <th>Downtime / month</th>
+      <th>Downtime / day</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>99%</td>
+      <td>3.65 days</td>
+      <td>7.31 hours</td>
+      <td>14.4 minutes</td>
+    </tr>
+    <tr>
+      <td>99.9%</td>
+      <td>8.77 hours</td>
+      <td>43.8 minutes</td>
+      <td>1.44 minutes</td>
+    </tr>
+    <tr>
+      <td>99.99%</td>
+      <td>52.6 minutes</td>
+      <td>4.38 minutes</td>
+      <td>8.64 seconds</td>
+    </tr>
+    <tr>
+      <td>99.999%</td>
+      <td>5.26 minutes</td>
+      <td>26.3 seconds</td>
+      <td>864 milliseconds</td>
+    </tr>
+    <tr>
+      <td>99.9999%</td>
+      <td>31.5 seconds</td>
+      <td>2.63 seconds</td>
+      <td>86.4 milliseconds</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Storage estimation
 
@@ -24,6 +67,33 @@ The formula is simple - records per day × average record size × retention peri
 
 Roughly: a tweet-sized message is a few hundred bytes, a typical JSON row is around 1KB, a compressed photo is somewhere between 200KB and 2MB, and a minute of video is tens of megabytes. These aren't precise, but they're enough to turn "500 million users posting twice a day" into a terabyte figure without stalling the conversation.
 
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Approximate size</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tweet-length message</td>
+      <td>~280 bytes</td>
+    </tr>
+    <tr>
+      <td>Typical JSON row / API response object</td>
+      <td>~1 KB</td>
+    </tr>
+    <tr>
+      <td>Compressed photo</td>
+      <td>200 KB - 2 MB</td>
+    </tr>
+    <tr>
+      <td>One minute of video</td>
+      <td>10 - 50 MB</td>
+    </tr>
+  </tbody>
+</table>
+
 ## Throughput and the read:write ratio
 
 Daily active users gets you to an average requests-per-second figure, but peak load is usually several times the average, not the same number - plan for that multiplier explicitly rather than quietly forgetting it. The ratio that matters more than raw QPS, though, is read:write. Most systems are read-heavy, often by 100:1 or more, and that ratio is what actually drives whether you need a cache, a read replica, or both.
@@ -32,6 +102,33 @@ Daily active users gets you to an average requests-per-second figure, but peak l
 
 Memory access is nanoseconds, an SSD read is tens of microseconds, a round trip within the same datacentre is under a millisecond, and a cross-region round trip is 50-150ms. The context that matters: that cross-region number is a floor, not a target you can engineer away. If a design leans on synchronous cross-region calls, that latency is already baked in before you've written a line of code.
 
+<table>
+  <thead>
+    <tr>
+      <th>Operation</th>
+      <th>Typical latency</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Memory (RAM) access</td>
+      <td>~100 nanoseconds</td>
+    </tr>
+    <tr>
+      <td>SSD read</td>
+      <td>10 - 100 microseconds</td>
+    </tr>
+    <tr>
+      <td>Round trip, same datacentre</td>
+      <td>&lt;1 millisecond</td>
+    </tr>
+    <tr>
+      <td>Round trip, cross-region</td>
+      <td>50 - 150 milliseconds</td>
+    </tr>
+  </tbody>
+</table>
+
 ## Durability and availability are different axes
 
 Durability is "will the data still exist." Availability is "can I read it right now." S3's eleven nines of durability and roughly four nines of availability are answering two different questions, and it's a common tell when someone conflates them. A store can be extremely durable and briefly unavailable during a network partition - whether that's acceptable depends entirely on what you're building.
@@ -39,6 +136,29 @@ Durability is "will the data still exist." Availability is "can I read it right 
 ## Network bandwidth is a hard ceiling
 
 A single box's NIC - typically 1, 10, or 25 Gbps - puts a hard limit on how much traffic it can serve, independent of how much CPU or memory you throw at it. It's a useful sanity check before designing any kind of sharding or distribution: work out whether the traffic could physically fit through one machine before assuming it can't.
+
+<table>
+  <thead>
+    <tr>
+      <th>NIC speed</th>
+      <th>Theoretical max throughput</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1 Gbps</td>
+      <td>~125 MB/s</td>
+    </tr>
+    <tr>
+      <td>10 Gbps</td>
+      <td>~1.25 GB/s</td>
+    </tr>
+    <tr>
+      <td>25 Gbps</td>
+      <td>~3.1 GB/s</td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
