@@ -10,6 +10,13 @@ module.exports = {
     linkedIn: `https://www.linkedin.com/in/davidobrien`,
   },
   plugins: [
+    {
+      resolve: 'gatsby-plugin-google-tagmanager',
+      options: {
+        id: 'GTM-TQFLBLHL',
+        includeInDevelopment: false,
+      },
+    },
     "gatsby-plugin-postcss",
     "gatsby-plugin-image",
     "gatsby-plugin-mdx",
